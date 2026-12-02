@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORGE · Vos solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un soignant qui prescrit, clair et chaleureux
+   IDEA: l'ordonnance puis l'agenda — on prescrit, on cale, on règle
+   PICTURE: la carte protocole (ordonnance) puis le semainier à peindre
+   COLOUR and TYPE: crème et terracotta FORGE, encre presque noire ; Archivo + Poppins
+   LAYOUT: étapes en haut, 3 solutions, semainier pleine largeur, récap agenda + devis */
+:root{--bg:#F4ECE0;--bg2:#FBF6EE;--bg3:#E7DBCB;--ink:#1C1A17;--muted:#6F6456;--line:rgba(28,26,23,.14);
+--acc:#C85A1A;--acc2:#E8743B;--soft:#F6DCC9;--mvt:#2F4858;--mvt-s:#DCE6EC;--sel:#E8743B;--off:repeating-linear-gradient(45deg,#E9E1D5 0 6px,#E2D8CA 6px 12px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(28px,4.2vw,42px);font-weight:900}h2{font-size:clamp(22px,2.6vw,28px);font-weight:800}h3{font-size:19px;font-weight:800}
+p{margin:0}.muted{color:var(--muted)}
+.wrap{max-width:1200px;margin:0 auto;padding:20px max(4vw,16px) 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.logo{font:900 22px Archivo,sans-serif;letter-spacing:.06em;text-decoration:none;color:var(--ink)}.logo span{color:var(--acc)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}
+.steps span{padding:6px 12px;border-radius:999px;background:var(--bg3);color:var(--muted)}
+.steps span.on{background:var(--ink);color:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--acc);color:#fff;border:0;font:600 15px Poppins,sans-serif;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.light{background:var(--bg);color:var(--ink)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+.intro{margin-bottom:24px}.intro p{margin-top:10px;max-width:62ch;color:var(--muted)}
+/* solutions */
+.sol{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@media(max-width:980px){.sol{grid-template-columns:minmax(0,1fr)}}
+.c{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.c.rx{background:var(--ink);color:var(--bg);border:0;box-shadow:0 30px 60px -36px rgba(60,30,10,.7)}
+.c.rx .muted{color:#CBBFAE}
+.badge{align-self:flex-start;background:var(--acc2);color:#fff;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px}
+.rxl{list-style:none;margin:0;padding:12px 0 0;border-top:1.5px dashed rgba(244,236,224,.3);display:grid;gap:10px}
+.rxl li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:10px;align-items:baseline}
+.rxl b{font:800 18px Archivo,sans-serif;color:var(--acc2);white-space:nowrap}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:auto}
+.price b{font:900 30px Archivo,sans-serif;white-space:nowrap}.price s{color:var(--muted);white-space:nowrap}
+.c.rx .price s{color:#A99C8A}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:64px}
+.tile{overflow-wrap:anywhere;hyphens:auto}.tile small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3;margin-top:2px}
+.tile .k{font-size:12px;font-weight:600}.tile.mvt .k{color:var(--mvt)}.tile.mac .k{color:var(--acc)}
+.tile[aria-pressed=true]{border-color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tile:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--bg3);padding:4px;border-radius:999px}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:40px;font:500 14px Poppins,sans-serif;cursor:pointer;color:var(--ink);padding:0 8px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);font-weight:600}
+.hint{font-size:13.5px;color:var(--muted)}
+/* à la carte */
+.carte{margin-top:18px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 6.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.crow .p{text-align:right;font-weight:600;white-space:nowrap}
+.crow .ctr{display:flex;gap:6px;flex-wrap:wrap}
+select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:16px Poppins,sans-serif;padding:0 10px;color:var(--ink)}
+.grp{margin:16px 0 4px;font-weight:600;font-size:14px}.grp.mvt{color:var(--mvt)}.grp.mac{color:var(--acc)}
+@media(max-width:640px){.crow{grid-template-columns:minmax(0,1fr) 5.5em}.crow .ctr{grid-column:1/-1;order:3}}
+.bar{position:sticky;bottom:0;margin-top:16px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar b{font:900 22px Archivo,sans-serif}
+/* semainier */
+.cal{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:16px;user-select:none;-webkit-user-select:none}
+.grid{display:grid;grid-template-columns:3.4em repeat(7,minmax(0,1fr));gap:3px;touch-action:none}
+.dh{text-align:center;font-weight:600;font-size:14px;padding:6px 0}
+.tl{font-size:12px;color:var(--muted);text-align:right;padding-right:4px;line-height:1;transform:translateY(-6px)}
+.cell{height:22px;border-radius:5px;background:#fff;border:1px solid rgba(28,26,23,.07);cursor:pointer}
+.cell.h{border-top-color:rgba(28,26,23,.2)}
+.cell.on{background:var(--sel);border-color:var(--sel)}
+.cell.off{background:var(--off);cursor:not-allowed;border-color:transparent}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.chips span{background:var(--soft);border-radius:999px;padding:4px 12px;white-space:nowrap}
+@media(max-width:560px){.dh{font-size:12px}.cell{height:20px}.grid{grid-template-columns:2.8em repeat(7,minmax(0,1fr));gap:2px}}
+/* récap */
+.rc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:900px){.rc{grid-template-columns:minmax(0,1fr)}}
+.wk{display:grid;gap:8px;margin-top:12px}
+.wd{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;align-items:start;background:#fff;border-radius:12px;padding:10px}
+.wd.empty{background:transparent;padding:2px 10px;color:var(--muted)}
+.wd h4{margin:6px 0 0;font-size:14px;font-weight:600}
+.evs{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:480px){.wd{grid-template-columns:minmax(0,1fr)}}
+.ev{border-radius:9px;padding:6px 10px;font-size:13.5px;line-height:1.3}
+.ev b{display:block;white-space:nowrap}
+.ev.mvt{background:var(--mvt-s);border-left:4px solid var(--mvt)}.ev.mac{background:var(--soft);border-left:4px solid var(--acc2)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500}td.n,th.n{text-align:right;white-space:nowrap}
+.tot td{border:0;font-weight:700;font-size:17px}
+.warn{background:#FBE4D6;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px}
+.ok{background:#E2EFE4;border-radius:16px;padding:18px;margin-top:14px}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(prefers-reduced-motion:no-preference){.view{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/">FORGE<span>.</span></a>
+    <div class="steps" id="steps"><span>1 · Solutions</span><span>2 · Disponibilités</span><span>3 · Proposition</span></div></div>
+  <main id="app"></main>
+  <p class="muted" style="font-size:13px;margin-top:28px">Prix indicatifs (hypothèses de travail). Bilan de bien-être : ne remplace pas un avis médical.</p>
+</div>
+<script>
+{
+const D=/*__FORGE_DATA__*/null;
+const C=D.catalog,P=C.prestations,B=C.besoins[D.besoin];
+const J=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],JL=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const T0=510,STEP=30,NS=25; // 8h30 → 21h00
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hm=s=>{const[a,b]=s.split(":");return +a*60+ +b};
+const fmt=m=>`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`;
+const eur=n=>Math.round(n).toLocaleString("fr-FR")+" €";
+const S={step:1,kind:null,dec:{keys:[],mode:"ideale"},carte:{},av:Array.from({length:7},()=>new Set())};
+try{const saved=JSON.parse(sessionStorage.getItem("forge-av-"+D.token)||"null");if(saved)saved.forEach((a,i)=>S.av[i]=new Set(a))}catch(e){}
+
+/* ---------- prix (le serveur recalcule) ---------- */
+function lines(kind,items){
+  return items.map(it=>{const p=P[it.key];let w=it.weeks,f=it.freq,d=0;
+    if(kind==="protocole")d=C.remise.protocole;else if(kind==="decouverte")d=C.remise.decouverte;
+    else if(p.kind==="mvt"){w=C.semaines.protocole;d=C.remise.cycle}else d=w>1?C.remise.cure:0;
+    const n=f*w,v=n*p.prix;return{key:it.key,nom:p.nom,kind:p.kind,freq:f,weeks:w,n,v,prix:Math.round(v*(1-d))}});
+}
+const sum=(ls,k)=>ls.reduce((a,l)=>a+l[k],0);
+function itemsFor(kind){
+  if(kind==="protocole")return B.protocole.map(([k,f,w])=>({key:k,freq:f,weeks:w||C.semaines.protocole}));
+  if(kind==="decouverte")return S.dec.keys.map(k=>S.dec.mode==="seule"?{key:k,freq:1,weeks:1}:{key:k,freq:P[k].freq,weeks:C.semaines.decouverte});
+  return Object.entries(S.carte).filter(([,v])=>v&&v.mode!=="none").map(([k,v])=>
+    P[k].kind==="mvt"?{key:k,freq:v.freq,weeks:C.semaines.protocole}:v.mode==="seance"?{key:k,freq:1,weeks:1}:{key:k,freq:v.freq,weeks:v.weeks});
+}
+
+/* ---------- étape 1 : solutions ---------- */
+function vSolutions(){
+  const pl=lines("protocole",itemsFor("protocole")),dl=lines("decouverte",itemsFor("decouverte"));
+  const sec=D.secondaire?C.besoins[D.secondaire]:null;
+  return `<div class="view"><div class="intro"><h1>${D.prenom?esc(D.prenom)+", voici":"Voici"} vos solutions FORGE</h1>
+  <p>D'après votre bilan, votre priorité est <b>${esc(B.nom)}</b>. Le protocole est la réponse la plus adaptée. Si vous préférez commencer plus doucement, choisissez la découverte ou composez à la carte.</p></div>
+  <div class="sol">
+   <section class="c rx"><span class="badge">Le plus adapté à votre bilan</span>
+    <div><h2>Votre protocole</h2><p class="muted" style="margin-top:6px">${C.semaines.protocole} semaines · comme une ordonnance, établie d'après les études</p></div>
+    <ul class="rxl">${B.protocole.map(([k,f,w])=>`<li><b>${f}× / sem.</b><span>${esc(P[k].nom)}${w?` <span class="muted">· ${w} premières semaines</span>`:""}</span></li>`).join("")}</ul>
+    <p class="muted" style="font-size:14px">${esc(B.note)}</p>
+    ${sec?`<p style="font-size:14px">Votre priorité secondaire (${esc(sec.nom)}) : une option pourra être ajoutée à l'accueil.</p>`:""}
+    <div class="price"><b>${eur(sum(pl,"prix"))}</b><s>${eur(sum(pl,"v"))}</s><span class="muted">${sum(pl,"n")} séances</span></div>
+    <button class="btn" data-go="protocole">Choisir mon protocole</button>
+   </section>
+   <section class="c"><div><h2>La découverte</h2><p class="muted" style="margin-top:6px">Choisissez 1 ou 2 prestations pensées pour votre besoin.</p></div>
+    <div class="tiles">${B.decouverte.map(k=>{const p=P[k],on=S.dec.keys.includes(k),full=!on&&S.dec.keys.length>=2;
+      return `<button class="tile ${p.kind==="mvt"?"mvt":"mac"}" data-dec="${k}" aria-pressed="${on}" ${full?"disabled":""}><span class="k">${p.kind==="mvt"?"Mouvement":"Machine / bain"}</span><br>${esc(p.nom)}<small>${esc(p.freq_txt)}</small></button>`}).join("")}</div>
+    <div class="seg" role="group" aria-label="Format"><button data-mode="seule" aria-pressed="${S.dec.mode==="seule"}">Séance seule</button><button data-mode="ideale" aria-pressed="${S.dec.mode==="ideale"}">Fréquence idéale</button></div>
+    <p class="hint">${S.dec.mode==="seule"?"Une séance de chaque, pour essayer.":`Chaque prestation à sa fréquence idéale pendant ${C.semaines.decouverte} semaines : assez pour sentir un premier effet.`}</p>
+    <div class="price">${dl.length?`<b>${eur(sum(dl,"prix"))}</b><span class="muted">${sum(dl,"n")} séance${sum(dl,"n")>1?"s":""}</span>`:`<span class="muted">Sélectionnez une prestation</span>`}</div>
+    <button class="btn ghost" data-go="decouverte" ${dl.length?"":"disabled"}>Choisir la découverte</button>
+   </section>
+   <section class="c"><div><h2>À la carte</h2><p class="muted" style="margin-top:6px">Tout le catalogue, à la séance ou en cure. Les cours en small group se prennent en cycle de ${C.semaines.protocole} semaines.</p></div>
+    <p class="hint">Machines et bains : 1 séance, ou une cure à la fréquence de votre choix.</p>
+    <div class="price" style="margin-top:auto"><span class="muted">${Object.keys(P).length} prestations</span></div>
+    <button class="btn ghost" id="openCarte">${S.showCarte?"Fermer la carte":"Composer à la carte"}</button>
+   </section>
+  </div>${S.showCarte?vCarte():""}</div>`;
+}
+function vCarte(){
+  const ls=lines("carte",itemsFor("carte"));
+  const row=k=>{const p=P[k],v=S.carte[k]||{mode:"none",freq:p.kind==="mvt"?p.freq:p.freq,weeks:3};const l=ls.find(x=>x.key===k);
+    const ctr=p.kind==="mvt"
+      ?`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="cycle1" ${v.mode==="cycle"&&v.freq===1?"selected":""}>Cycle ${C.semaines.protocole} sem. · 1×/sem.</option><option value="cycle2" ${v.mode==="cycle"&&v.freq===2?"selected":""}>Cycle ${C.semaines.protocole} sem. · 2×/sem.</option></select>`
+      :`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="seance" ${v.mode==="seance"?"selected":""}>1 séance</option><option value="cure" ${v.mode==="cure"?"selected":""}>Cure</option></select>
+        ${v.mode==="cure"?`<select data-c="${k}" data-f="freq" aria-label="Fréquence">${[1,2,3].map(n=>`<option value="${n}" ${v.freq===n?"selected":""}>${n}×/sem.</option>`).join("")}</select>
+        <select data-c="${k}" data-f="weeks" aria-label="Durée">${[2,3,4,6,8].map(n=>`<option value="${n}" ${v.weeks===n?"selected":""}>${n} sem.</option>`).join("")}</select>`:""}`;
+    return `<div class="crow"><div><b>${esc(p.nom)}</b><br><span class="hint">${eur(p.prix)} la séance · idéal : ${esc(p.freq_txt)}</span></div><div class="ctr">${ctr}</div><div class="p">${l?eur(l.prix):""}</div></div>`};
+  const keys=Object.keys(P);
+  return `<section class="carte view" id="carte"><h2>Composer à la carte</h2>
+   <p class="grp mvt">Mouvement · small groups (cycle de ${C.semaines.protocole} semaines)</p>${keys.filter(k=>P[k].kind==="mvt").map(row).join("")}
+   <p class="grp mac">Machines et bains</p>${keys.filter(k=>P[k].kind!=="mvt").map(row).join("")}
+   <div class="bar"><span>${ls.length?`${sum(ls,"n")} séances · <b>${eur(sum(ls,"prix"))}</b>`:"Rien de sélectionné"}</span><button class="btn light" data-go="carte" ${ls.length?"":"disabled"}>Continuer</button></div></section>`;
+}
+
+/* ---------- étape 2 : semainier ---------- */
+const openOk=(d,i)=>{const[o,c]=C.horaires[d].map(hm);const t=T0+i*STEP;return t>=o&&t+STEP<=c};
+function vDispo(){
+  let g=`<div class="dh"></div>`+J.map(j=>`<div class="dh">${j}</div>`).join("");
+  for(let i=0;i<NS;i++){const t=T0+i*STEP;g+=`<div class="tl">${t%60===0?fmt(t):""}</div>`;
+    for(let d=0;d<7;d++){const ok=openOk(d,i);g+=`<div class="cell${t%60===0?" h":""}${ok?(S.av[d].has(i)?" on":""):" off"}" data-d="${d}" data-i="${i}" ${ok?"":'aria-disabled="true"'}></div>`}}
+  return `<div class="view"><div class="intro"><h1>Quand êtes-vous disponible ?</h1>
+  <p>Faites glisser votre doigt ou votre souris sur les plages où vous êtes libre, chaque semaine. Glissez sur une plage déjà orange pour l'effacer. On cherchera ensuite les créneaux FORGE qui y tiennent.</p></div>
+  <div class="cal"><div class="grid" id="grid">${g}</div>
+   <div class="legend"><span><i style="background:var(--sel)"></i>Disponible</span><span><i style="background:#E2D8CA"></i>FORGE fermé</span><span>Dimanche matin : machines et bains seulement</span></div>
+   <div class="presets"><button class="btn ghost" data-p="midi">+ Midis en semaine</button><button class="btn ghost" data-p="soir">+ Soirs en semaine</button><button class="btn ghost" data-p="we">+ Samedi matin</button><button class="btn ghost" data-p="clear">Tout effacer</button></div>
+   <div class="chips" id="chips"></div></div>
+  <div class="nav"><button class="btn ghost" data-step="1">← Solutions</button><button class="btn" id="toRecap">Voir ma proposition →</button></div></div>`;
+}
+function ranges(d){const r=[];let s=null;for(let i=0;i<=NS;i++){const on=i<NS&&S.av[d].has(i);if(on&&s===null)s=i;if(!on&&s!==null){r.push([T0+s*STEP,T0+i*STEP]);s=null}}return r}
+function refreshDispo(){
+  document.querySelectorAll(".cell").forEach(c=>{if(!c.classList.contains("off"))c.classList.toggle("on",S.av[+c.dataset.d].has(+c.dataset.i))});
+  const ch=[];for(let d=0;d<7;d++)ranges(d).forEach(([a,b])=>ch.push(`<span>${J[d]} ${fmt(a)}–${fmt(b)}</span>`));
+  $("chips").innerHTML=ch.length?ch.join(""):`<span style="background:transparent;padding:0" class="muted">Aucune plage sélectionnée</span>`;
+  $("toRecap").disabled=!ch.length;
+  try{sessionStorage.setItem("forge-av-"+D.token,JSON.stringify(S.av.map(s=>[...s])))}catch(e){}
+}
+function bindGrid(){
+  const g=$("grid");let drag=null;
+  const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList&&el.classList.contains("cell")&&!el.classList.contains("off")?el:null};
+  const paint=(a,b)=>{const d0=Math.min(a.d,b.d),d1=Math.max(a.d,b.d),i0=Math.min(a.i,b.i),i1=Math.max(a.i,b.i);
+    S.av=drag.base.map(s=>new Set(s));
+    for(let d=d0;d<=d1;d++)for(let i=i0;i<=i1;i++)if(openOk(d,i))drag.add?S.av[d].add(i):S.av[d].delete(i);refreshDispo()};
+  g.addEventListener("pointerdown",e=>{const c=cellAt(e);if(!c)return;e.preventDefault();const p={d:+c.dataset.d,i:+c.dataset.i};
+    drag={start:p,add:!S.av[p.d].has(p.i),base:S.av.map(s=>new Set(s))};try{g.setPointerCapture(e.pointerId)}catch(_){}paint(p,p)});
+  g.addEventListener("pointermove",e=>{if(!drag)return;const c=cellAt(e);if(c)paint(drag.start,{d:+c.dataset.d,i:+c.dataset.i})});
+  const end=()=>{drag=null};g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+}
+function preset(p){
+  const add=(days,a,b)=>days.forEach(d=>{for(let i=0;i<NS;i++){const t=T0+i*STEP;if(t>=hm(a)&&t+STEP<=hm(b)&&openOk(d,i))S.av[d].add(i)}});
+  if(p==="midi")add([0,1,2,3,4],"12:00","14:00");if(p==="soir")add([0,1,2,3,4],"17:30","21:00");if(p==="we")add([5],"08:30","13:00");
+  if(p==="clear")S.av=Array.from({length:7},()=>new Set());refreshDispo();
+}
+
+/* ---------- planification ---------- */
+const fitsAv=(d,s,dur)=>{const[o,c]=C.horaires[d].map(hm);if(s<o||s+dur>c)return false;
+  for(let i=0;i<NS;i++){const t=T0+i*STEP;if(t<s+dur&&t+STEP>s&&!S.av[d].has(i))return false}return true};
+function combos(a,k){if(k===0)return[[]];if(a.length<k)return[];const[h,...t]=a;return[...combos(t,k-1).map(c=>[h,...c]),...combos(t,k)]}
+function spread(days){if(days.length<2)return 7;const s=[...days].sort((a,b)=>a-b);let m=7;for(let i=0;i<s.length;i++){const g=(s[(i+1)%s.length]-s[i]+7)%7||7;m=Math.min(m,g)}return m}
+function plan(items){
+  const booked=[],missing=[];
+  const free=(d,s,dur)=>!booked.some(b=>b.day===d&&s<b.start+b.dur&&b.start<s+dur);
+  const order=[...items].sort((a,b)=>(P[a.key].kind==="mvt"?0:1)-(P[b.key].kind==="mvt"?0:1));
+  for(const it of order){const p=P[it.key],dur=p.minutes;
+    if(p.kind==="mvt"){
+      const cand=(C.cours[it.key]||[]).map(([d,h])=>({day:d,start:hm(h)})).filter(c=>fitsAv(c.day,c.start,dur)&&free(c.day,c.start,dur));
+      const byDay={};cand.forEach(c=>{if(!byDay[c.day])byDay[c.day]=c});const uniq=Object.values(byDay);
+      const k=Math.min(it.freq,uniq.length);let best=[];let bs=-1;
+      combos(uniq,k).forEach(cb=>{const sc=spread(cb.map(c=>c.day));if(sc>bs){bs=sc;best=cb}});
+      best.forEach(c=>booked.push({key:it.key,day:c.day,start:c.start,dur}));
+      if(k<it.freq)missing.push({key:it.key,n:it.freq-k});
+    }else{
+      for(let n=0;n<it.freq;n++){let best=null,bs=-1e9;
+        for(let d=0;d<7;d++){
+          if(booked.some(b=>b.day===d&&b.key===it.key))continue;
+          if(C.froid.includes(it.key)&&booked.some(b=>b.day===d&&C.force.includes(b.key)))continue;
+          const starts=new Set();const[o,c]=C.horaires[d].map(hm);for(let t=o;t+dur<=c;t+=STEP)starts.add(t);
+          booked.filter(b=>b.day===d).forEach(b=>{starts.add(b.start+b.dur);starts.add(b.start-dur)});
+          for(const s of starts){if(!fitsAv(d,s,dur)||!free(d,s,dur))continue;
+            let sc=0;const same=booked.filter(b=>b.day===d);
+            if(same.some(b=>b.start+b.dur===s&&P[b.key].kind==="mvt"))sc+=12;else if(same.some(b=>b.start+b.dur===s||s+dur===b.start))sc+=8;else if(same.length)sc+=3;
+            if(booked.some(b=>b.key===it.key&&Math.min((b.day-d+7)%7,(d-b.day+7)%7)===1))sc-=4;
+            if(D.besoin==="souffler"&&it.key==="sauna"&&s>=hm("17:30"))sc+=3;
+            sc-=s/10000;if(sc>bs){bs=sc;best={key:it.key,day:d,start:s,dur}}}}
+        if(best)booked.push(best);else missing.push({key:it.key,n:it.freq-n});if(!best)break}
+    }}
+  return{booked,missing};
+}
+
+/* ---------- étape 3 : récapitulatif ---------- */
+function vRecap(){
+  const items=itemsFor(S.kind),ls=lines(S.kind,items),{booked,missing}=plan(items);S.plan=booked;
+  const start=new Date(D.start+"T12:00:00");const title={protocole:"Votre protocole",decouverte:"Votre découverte",carte:"Votre sélection à la carte"}[S.kind];
+  const once=ls.every(l=>l.weeks===1);
+  const wk=J.map((j,d)=>{const ev=booked.filter(b=>b.day===d).sort((a,b)=>a.start-b.start);return ev.length?`<div class="wd"><h4>${JL[d]}</h4><div class="evs">${ev.map(b=>`<div class="ev ${P[b.key].kind==="mvt"?"mvt":"mac"}"><b>${fmt(b.start)}–${fmt(b.start+b.dur)}</b>${esc(P[b.key].nom)}</div>`).join("")}</div></div>`:`<div class="wd empty"><span>${JL[d]}</span><span>—</span></div>`}).join("");
+  return `<div class="view"><div class="intro"><h1>${title}</h1>
+   <p>${once?"Vos séances":"Votre semaine type"}, calée sur vos disponibilités, à partir du lundi ${start.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}.</p></div>
+   <div class="rc"><section class="c"><h3>${once?"Vos rendez-vous":"Agenda de la semaine"}</h3><div class="wk">${wk}</div>
+     ${missing.length?`<div class="warn"><b>Il manque ${sum(missing,"n")} créneau${sum(missing,"n")>1?"x":""}</b> : ${missing.map(m=>`${esc(P[m.key].nom)} (${m.n})`).join(", ")}. Ajoutez des plages, par exemple un midi ou un soir de plus.</div>`:""}
+     <div class="legend"><span><i style="background:var(--mvt)"></i>Mouvement</span><span><i style="background:var(--acc2)"></i>Machine / bain</span></div></section>
+    <section class="c"><h3>Devis</h3><table><thead><tr><th>Prestation</th><th>Rythme</th><th class="n">Séances</th><th class="n">Prix</th></tr></thead><tbody>
+     ${ls.map(l=>`<tr><td>${esc(l.nom)}</td><td>${l.weeks===1?"séance":`${l.freq}×/sem. · ${l.weeks} sem.`}</td><td class="n">${l.n}</td><td class="n">${eur(l.prix)}</td></tr>`).join("")}
+     <tr class="tot"><td colspan="2">Total</td><td class="n">${sum(ls,"n")}</td><td class="n">${eur(sum(ls,"prix"))}</td></tr></tbody></table>
+     ${sum(ls,"v")>sum(ls,"prix")?`<p class="hint">Au lieu de ${eur(sum(ls,"v"))} à l'unité.</p>`:""}
+     <div id="buyBox"><button class="btn" id="buy" style="width:100%;margin-top:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 7H6"/></svg>Acheter · ${eur(sum(ls,"prix"))}</button>
+     <p class="hint" style="margin-top:8px">Version de test : votre demande est enregistrée, sans paiement. L'équipe FORGE vous recontacte pour confirmer les créneaux.</p></div></section></div>
+   <div class="nav"><button class="btn ghost" data-step="2">← Disponibilités</button><button class="btn ghost" data-step="1">Changer de solution</button></div></div>`;
+}
+async function buy(){
+  const b=$("buy");b.disabled=true;b.textContent="Envoi…";
+  const items=itemsFor(S.kind);
+  try{const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({token:D.token,kind:S.kind,items,plan:S.plan,dispo:S.av.map((s,d)=>ranges(d))})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||"erreur");
+    $("buyBox").innerHTML=`<div class="ok"><b>C'est noté, merci !</b><p style="margin-top:6px">Votre demande n° ${esc(j.id)} (${eur(j.total)}) est enregistrée. L'équipe FORGE vous recontacte pour confirmer vos créneaux.</p>
+      ${j.espace?`<a class="btn" href="/espace" style="margin-top:12px">Ouvrir mon espace</a>`:""}</div>`;
+  }catch(e){b.disabled=false;b.textContent="Réessayer";}
+}
+
+/* ---------- rendu ---------- */
+function render(){
+  document.querySelectorAll("#steps span").forEach((s,i)=>s.classList.toggle("on",i+1===S.step));
+  $("app").innerHTML=S.step===1?vSolutions():S.step===2?vDispo():vRecap();
+  if(S.step===2){bindGrid();refreshDispo()}
+}
+function go(step){S.step=step;render();window.scrollTo({top:0,behavior:"smooth"})}
+$("app").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.go){S.kind=t.dataset.go;go(2);return}
+  if(t.dataset.step){go(+t.dataset.step);return}
+  if(t.dataset.dec){const k=t.dataset.dec,a=S.dec.keys;S.dec.keys=a.includes(k)?a.filter(x=>x!==k):[...a,k].slice(0,2);render();return}
+  if(t.dataset.mode){S.dec.mode=t.dataset.mode;render();return}
+  if(t.id==="openCarte"){S.showCarte=!S.showCarte;render();if(S.showCarte)$("carte").scrollIntoView({behavior:"smooth"});return}
+  if(t.dataset.p){preset(t.dataset.p);return}
+  if(t.id==="toRecap"){go(3);return}
+  if(t.id==="buy"){buy();return}
+});
+$("app").addEventListener("change",e=>{const s=e.target;if(!s.dataset.c)return;const k=s.dataset.c,p=P[k];
+  const v=S.carte[k]||{mode:"none",freq:p.freq,weeks:3};
+  if(s.dataset.f==="mode"){if(s.value.startsWith("cycle")){v.mode="cycle";v.freq=+s.value.slice(5)}else v.mode=s.value}
+  else v[s.dataset.f]=+s.value;
+  S.carte[k]=v;const y=window.scrollY;render();window.scrollTo(0,y)});
+render();
+}
+</script>
+</body>
+</html>
