@@ -359,7 +359,7 @@ async function buy(){
   const b=$("buy");b.disabled=true;b.textContent="Envoi…";
   const items=itemsFor(S.kind);
   if(D.demo){await new Promise(r=>setTimeout(r,500));
-    $("buyBox").innerHTML=`<div class="ok"><b>Simulation : c'est noté !</b><p style="margin-top:6px">Dans la vraie version, la demande arrive dans l'admin FORGE (Demandes) et la personne retrouve son agenda dans son espace personnel.</p></div>`;return}
+    $("buyBox").innerHTML=`<div class="ok"><b>Alors l'équipe, vous en pensez quoi ?</b><p style="margin-top:6px">Faustine :)</p></div>`;return}
   try{const r=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({token:D.token,kind:S.kind,items,options:[...S.opts],plan:S.plan,dispo:S.av.map((s,d)=>ranges(d))})});
     const j=await r.json();if(!j.ok)throw new Error(j.error||"erreur");

@@ -25,7 +25,7 @@ html = html.replace("const D=/*__FORGE_DATA__*/null;",
     "const D=" + js + ";{const h=location.hash.slice(1);if(D.profils[h]){D.besoin=h;D.prenom=D.profils[h].prenom;D.secondaire=D.profils[h].secondaire}}")
 # achat simulé (pas de serveur dans la démo)
 html = html.replace("""  try{const r=await fetch("/api/order",""", """  if(D.demo){await new Promise(r=>setTimeout(r,500));
-    $("buyBox").innerHTML=`<div class="ok"><b>Simulation : c'est noté !</b><p style="margin-top:6px">Dans la vraie version, la demande arrive dans l'admin FORGE (Demandes) et la personne retrouve son agenda dans son espace personnel.</p></div>`;return}
+    $("buyBox").innerHTML=`<div class="ok"><b>Alors l'équipe, vous en pensez quoi ?</b><p style="margin-top:6px">Faustine :)</p></div>`;return}
   try{const r=await fetch("/api/order",""")
 # barre de simulation
 bar = """<div style="background:#21241B;color:#EAEBD9;font-size:14px;padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
