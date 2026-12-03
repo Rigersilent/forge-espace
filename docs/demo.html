@@ -109,6 +109,16 @@ select{min-height:44px;border:1px solid var(--line);border-radius:4px;background
 @media(max-width:480px){.wd{grid-template-columns:minmax(0,1fr)}}
 .ev{border-radius:4px;padding:6px 10px;font-size:13.5px;line-height:1.3}
 .ev b{display:block;white-space:nowrap;font-weight:600}
+button.ev{border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative}
+button.ev:hover{filter:brightness(.96)}button.ev.editing{outline:2px solid var(--acc);outline-offset:1px}
+.ev .chg{display:block;font-size:11px;color:var(--muted);text-decoration:underline;margin-top:2px}
+.alts{margin-top:12px;background:#fff;border:1px solid var(--acc);border-radius:6px;padding:14px}
+.alts-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}.alts-h .x{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink);min-width:32px;min-height:32px}
+.ad{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.ad>span{font:500 12px var(--fh);letter-spacing:.08em;text-transform:uppercase;padding-top:8px}
+.slot{min-height:38px;min-width:64px;padding:0 10px;border:1px solid var(--ink);background:#fff;border-radius:4px;font:500 14px var(--fb);cursor:pointer}
+.slot:hover{background:var(--acc);border-color:var(--acc)}.slot.out{border-style:dashed;color:var(--muted)}
+.btn.small{min-height:40px;font-size:13.5px;padding:0 14px}.btn.small::after{content:none}
 .ev.mvt{background:var(--mvt-s);border-left:3px solid var(--mvt)}.ev.mac{background:var(--soft);border-left:3px solid var(--acc)}.ev.ind{background:#EFE7DC;border-left:3px solid #B9A68F}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -298,16 +308,44 @@ function plan(items){
   return{booked,missing};
 }
 
+/* ---------- changer un créneau ---------- */
+function alternatives(key,skip){
+  const p=P[key],dur=p.minutes,others=S.plan.filter((b,i)=>i!==skip);
+  const clash=(d,s)=>others.some(b=>b.day===d&&s<b.start+b.dur&&b.start<s+dur);
+  const ok=(d,s)=>{const[o,c]=C.horaires[d].map(hm);if(s<o||s+dur>c||clash(d,s))return false;
+    if(others.some(b=>b.day===d&&b.key===key))return false;
+    if(C.froid.includes(key)&&others.some(b=>b.day===d&&C.force.includes(b.key)))return false;
+    if(C.force.includes(key)&&others.some(b=>b.day===d&&C.froid.includes(b.key)))return false;
+    if(p.kind!=="machine"&&d===6)return false;return true};
+  let c=[];
+  if(C.cours[key])c=C.cours[key].map(([d,h])=>({day:d,start:hm(h)}));
+  else for(let d=0;d<7;d++){const[o,cl]=C.horaires[d].map(hm);for(let t=o;t+dur<=cl;t+=STEP)c.push({day:d,start:t})}
+  return c.filter(x=>ok(x.day,x.start)).map(x=>({...x,dispo:fitsAv(x.day,x.start,dur)})).sort((a,b)=>a.day-b.day||a.start-b.start);
+}
+function vAlts(){
+  const e=S.edit,key=e==="new"?S.missing[S.missIdx].key:S.plan[e].key,cur=e==="new"?null:S.plan[e];
+  const all=alternatives(key,e==="new"?-1:e).filter(x=>!cur||x.day!==cur.day||x.start!==cur.start),list=S.showAll?all:all.filter(a=>a.dispo);
+  const byDay=J.map((j,d)=>({d,xs:list.filter(a=>a.day===d)})).filter(g=>g.xs.length);
+  return `<div class="alts"><div class="alts-h"><b>${cur?"Changer":"Choisir"} le créneau · ${esc(P[key].nom)}</b>${cur?`<span class="hint"> actuellement ${JL[cur.day].toLowerCase()} ${fmt(cur.start)}</span>`:""}<button type="button" class="x" data-close aria-label="Fermer">×</button></div>
+    ${byDay.length?byDay.map(g=>`<div class="ad"><span>${JL[g.d]}</span><div class="evs">${g.xs.map(a=>`<button type="button" class="slot${a.dispo?"":" out"}" data-alt="${a.day},${a.start}">${fmt(a.start)}</button>`).join("")}</div></div>`).join(""):`<p class="hint">Aucun créneau libre dans vos disponibilités.</p>`}
+    <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer"><input type="checkbox" data-all ${S.showAll?"checked":""} style="accent-color:#FF8653"> Voir aussi les créneaux en dehors de mes disponibilités</label></div>`;
+}
+
 /* ---------- étape 3 : récapitulatif ---------- */
 function vRecap(){
-  const items=itemsFor(S.kind),ls=lines(S.kind,items),{booked,missing}=plan(items);S.plan=booked;
+  const items=itemsFor(S.kind),ls=lines(S.kind,items);
+  if(!S.plan){const r=plan(items);S.plan=r.booked;S.missing=r.missing}
+  const booked=S.plan,missing=S.missing;
   const start=new Date(D.start+"T12:00:00");const title={protocole:"Votre protocole",decouverte:"Votre découverte",carte:"Votre sélection à la carte"}[S.kind];
   const once=ls.every(l=>l.weeks===1);
-  const wk=J.map((j,d)=>{const ev=booked.filter(b=>b.day===d).sort((a,b)=>a.start-b.start);return ev.length?`<div class="wd"><h4>${JL[d]}</h4><div class="evs">${ev.map(b=>`<div class="ev ${P[b.key].kind==="mvt"?"mvt":P[b.key].kind==="machine"?"mac":"ind"}"><b>${fmt(b.start)}–${fmt(b.start+b.dur)}</b>${esc(P[b.key].nom)}</div>`).join("")}</div></div>`:`<div class="wd empty"><span>${JL[d]}</span><span>—</span></div>`}).join("");
+  const wk=J.map((j,d)=>{const ev=booked.filter(b=>b.day===d).sort((a,b)=>a.start-b.start);return ev.length?`<div class="wd"><h4>${JL[d]}</h4><div class="evs">${ev.map(b=>{const i=booked.indexOf(b);return `<button type="button" class="ev ${P[b.key].kind==="mvt"?"mvt":P[b.key].kind==="machine"?"mac":"ind"}${S.edit===i?" editing":""}" data-ev="${i}" title="Changer ce créneau"><b>${fmt(b.start)}–${fmt(b.start+b.dur)}</b>${esc(P[b.key].nom)}<span class="chg">Changer</span></button>`}).join("")}</div></div>`:`<div class="wd empty"><span>${JL[d]}</span><span>—</span></div>`}).join("");
   return `<div class="view"><div class="intro"><p class="eyebrow">Étape 3 · votre proposition</p><h1>${title}</h1>
    <p>${once?"Vos séances":"Votre semaine type"}, calée sur vos disponibilités, à partir du lundi ${start.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}.</p></div>
    <div class="rc"><section class="c"><h3>${once?"Vos rendez-vous":"Agenda de la semaine"}</h3><div class="wk">${wk}</div>
-     ${missing.length?`<div class="warn"><b>Il manque ${sum(missing,"n")} créneau${sum(missing,"n")>1?"x":""}</b> : ${missing.map(m=>`${esc(P[m.key].nom)} (${m.n})`).join(", ")}. Ajoutez des plages, par exemple un midi ou un soir de plus.</div>`:""}
+     ${S.edit!=null?vAlts():""}
+     ${missing.length?`<div class="warn"><b>Il manque ${sum(missing,"n")} créneau${sum(missing,"n")>1?"x":""}</b> dans vos disponibilités. Choisissez-le vous-même :
+       <div class="evs" style="margin-top:8px">${missing.map((m,j)=>`<button type="button" class="btn ghost small" data-miss="${j}">${esc(P[m.key].nom)} · choisir un créneau</button>`).join("")}</div></div>`:""}
+     <p class="hint" style="margin-top:10px">Un horaire ne vous convient pas ? Cliquez sur un rendez-vous pour en choisir un autre.</p>
      <div class="legend"><span><i style="background:var(--mvt)"></i>Mouvement</span><span><i style="background:var(--acc)"></i>Machine / bain</span><span><i style="background:#B9A68F"></i>Séance individuelle</span></div></section>
     <section class="c"><h3>Devis</h3><table><thead><tr><th>Prestation</th><th>Rythme</th><th class="n">Séances</th><th class="n">Prix</th></tr></thead><tbody>
      ${ls.map(l=>`<tr><td>${esc(l.nom)}${l.opt?` <span class="hint">· option</span>`:""}</td><td>${P[l.key].kind==="abo"?`${l.weeks} mois`:l.weeks===1?(P[l.key].kind==="test"?"test":"séance"):(P[l.key].kind==="consult"?`${l.weeks} séances`:P[l.key].kind==="abo"?`${l.weeks} mois`:P[l.key].kind==="ecole"?`${l.weeks} séances, 1/sem.`:`${l.freq}×/sem. · ${l.weeks} sem.`)}</td><td class="n">${l.kind==="abo"?"—":l.n}</td><td class="n">${eur(l.prix)}</td></tr>`).join("")}
@@ -337,6 +375,7 @@ function render(){
   if(S.step===2){bindGrid();refreshDispo()}
 }
 function go(step){S.step=step;render();window.scrollTo({top:0,behavior:"smooth"})}
+function keep(){const y=window.scrollY;render();window.scrollTo(0,y)}
 $("app").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.go){S.kind=t.dataset.go;go(2);return}
@@ -345,10 +384,18 @@ $("app").addEventListener("click",e=>{
   if(t.dataset.mode){S.dec.mode=t.dataset.mode;render();return}
   if(t.id==="openCarte"){S.showCarte=!S.showCarte;render();if(S.showCarte)$("carte").scrollIntoView({behavior:"smooth"});return}
   if(t.dataset.p){preset(t.dataset.p);return}
-  if(t.id==="toRecap"){go(3);return}
+  if(t.id==="toRecap"){S.plan=null;S.edit=null;go(3);return}
+  if(t.dataset.ev!=null){S.edit=+t.dataset.ev;S.showAll=false;keep();return}
+  if(t.dataset.miss!=null){S.edit="new";S.missIdx=+t.dataset.miss;S.showAll=true;keep();return}
+  if(t.dataset.close!=null){S.edit=null;keep();return}
+  if(t.dataset.alt){const[d,st]=t.dataset.alt.split(",").map(Number);
+    if(S.edit==="new"){const m=S.missing[S.missIdx];S.plan.push({key:m.key,day:d,start:st,dur:P[m.key].minutes});m.n--;if(m.n<=0)S.missing.splice(S.missIdx,1)}
+    else S.plan[S.edit]={...S.plan[S.edit],day:d,start:st};
+    S.edit=null;keep();return}
   if(t.id==="buy"){buy();return}
 });
 $("app").addEventListener("change",e=>{const s=e.target;
+  if(s.dataset.all!=null){S.showAll=s.checked;keep();return}
   if(s.dataset.opt){const k=s.dataset.opt;s.checked?S.opts.add(k):S.opts.delete(k);S.openOpts=true;const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(!s.dataset.c)return;const k=s.dataset.c,p=P[k];
   const v=S.carte[k]||{mode:"none",freq:p.freq,weeks:3,n:1};
