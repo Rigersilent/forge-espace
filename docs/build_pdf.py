@@ -28,7 +28,7 @@ st = lambda n, **k: ParagraphStyle(n, fontName=k.pop("f", "A"), fontSize=k.pop("
                                    textColor=k.pop("c", INK), **k)
 H1 = st("h1", f="AB", s=24, l=28); H2 = st("h2", f="AB", s=16, l=20, c=ACC, spaceBefore=4, spaceAfter=6)
 BODY = st("b", s=10.5, l=15); SMALL = st("sm", s=9, l=12, c=MUTED)
-CELL = st("c", s=8.8, l=11.4); CELLB = st("cb", f="AB", s=9.5, l=12.5); HEAD = st("h", f="AB", s=9, l=11, c=colors.white)
+CELL = st("c", s=8.4, l=10.8); CELLB = st("cb", f="AB", s=9.5, l=12.5); HEAD = st("h", f="AB", s=9, l=11, c=colors.white)
 CELLW = st("cw", f="AB", s=9.5, l=12, c=colors.white)
 Pp = Paragraph
 
@@ -45,8 +45,8 @@ def page(c, d):
 
 def tstyle(extra=()):
     return TableStyle([("BACKGROUND", (0, 0), (-1, 0), INK), ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                       ("LINEBELOW", (0, 1), (-1, -1), 0.5, LINE), ("TOPPADDING", (0, 0), (-1, -1), 3.5),
-                       ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5), ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                       ("LINEBELOW", (0, 1), (-1, -1), 0.5, LINE), ("TOPPADDING", (0, 0), (-1, -1), 2.6),
+                       ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6), ("LEFTPADDING", (0, 0), (-1, -1), 6),
                        ("RIGHTPADDING", (0, 0), (-1, -1), 6), ("BACKGROUND", (0, 1), (-1, -1), colors.white)] + list(extra))
 
 def chip(key):

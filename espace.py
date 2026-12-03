@@ -39,8 +39,16 @@ def price_items(kind, items):
         freq = max(1, min(3, int(it.get("freq", 1))))
         weeks = max(1, min(12, int(it.get("weeks", 1))))
         n = freq * weeks
-        if kind == "carte":
-            if p["kind"] == "mvt":
+        if p["kind"] == "ecole":
+            weeks, n = p.get("seances", 5), p.get("seances", 5)
+        if it.get("opt") and kind == "protocole":
+            d = 0.0
+            if p["kind"] != "ecole":
+                weeks, n = 1, 1
+        elif kind == "carte":
+            if p["kind"] in ("consult", "test", "ecole"):
+                d = 0.0
+            elif p["kind"] == "mvt":
                 weeks, n, d = FD.PROTOCOLE_SEMAINES, freq * FD.PROTOCOLE_SEMAINES, FD.REMISE["cycle"]
             else:
                 d = FD.REMISE["cure"] if weeks > 1 else 0.0
@@ -48,7 +56,8 @@ def price_items(kind, items):
             d = disc
         v = n * p["prix"]
         prix = round(v * (1 - d))
-        out.append(dict(key=k, nom=p["nom"], freq=freq, weeks=weeks, seances=n, valeur=v, prix=prix))
+        out.append(dict(key=k, nom=p["nom"], freq=freq, weeks=weeks, seances=n, valeur=v, prix=prix,
+                        option=bool(it.get("opt"))))
         total += prix
         valeur += v
     return out, round(total), round(valeur)
@@ -60,7 +69,7 @@ def protocole_items(besoin):
 
 
 def catalog():
-    return dict(prestations=FD.PRESTATIONS, besoins=FD.BESOINS, cours=FD.COURS, horaires=FD.HORAIRES,
+    return dict(prestations=FD.PRESTATIONS, besoins=FD.BESOINS, poles=FD.POLES, options=FD.OPTIONS_PROTOCOLE, cours=FD.COURS, horaires=FD.HORAIRES,
                 froid=FD.FROID, force=FD.FORCE, remise=FD.REMISE,
                 semaines=dict(protocole=FD.PROTOCOLE_SEMAINES, decouverte=FD.DECOUVERTE_SEMAINES))
 
@@ -184,7 +193,8 @@ def register(app, get_db, IS_PG, login_required):
             return jsonify(ok=False, error="type invalide"), 400
         besoin = FD.OBJ2BESOIN.get(s.get("objectif") or "", "souffler")
         if kind == "protocole":
-            items = protocole_items(besoin)
+            opts = [o for o in (d.get("options") or []) if o in FD.OPTIONS_PROTOCOLE]
+            items = protocole_items(besoin) + [dict(key=o, freq=1, weeks=1, opt=True) for o in dict.fromkeys(opts)]
         else:
             items = d.get("items") or []
             if kind == "decouverte":
