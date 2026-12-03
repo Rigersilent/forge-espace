@@ -38,7 +38,7 @@ const dp=document.getElementById("demoP");dp.value=D.besoin;
 dp.addEventListener("change",()=>{const k=dp.value;D.besoin=k;D.prenom=D.profils[k].prenom;D.secondaire=D.profils[k].secondaire;B=C.besoins[k];S.dec={keys:[],mode:"ideale"};S.carte={};S.showCarte=false;S.kind=null;try{history.replaceState(null,"","#"+k)}catch(e){}go(1)});
 }
 </script>""")
-html = html.replace('<a class="logo" href="/">', '<a class="logo" href="#">')
+html = html.replace('<a class="logo" href="/"', '<a class="logo" href="#"')
 html = html.replace("const C=D.catalog,P=C.prestations,B=C.besoins[D.besoin];", "const C=D.catalog,P=C.prestations;let B=C.besoins[D.besoin];")
 out = os.path.join(ROOT, "docs", "demo.html")
 open(out, "w", encoding="utf-8").write(html)
