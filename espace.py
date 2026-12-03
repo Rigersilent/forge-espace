@@ -46,7 +46,7 @@ def price_items(kind, items):
             if p["kind"] != "ecole":
                 weeks, n = 1, 1
         elif kind == "carte":
-            if p["kind"] in ("consult", "test", "ecole"):
+            if p["kind"] in ("consult", "test", "ecole", "abo"):
                 d = 0.0
             elif p["kind"] == "mvt":
                 weeks, n, d = FD.PROTOCOLE_SEMAINES, freq * FD.PROTOCOLE_SEMAINES, FD.REMISE["cycle"]

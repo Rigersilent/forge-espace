@@ -149,15 +149,15 @@ function lines(kind,items){
     if(p.kind==="ecole"){w=p.seances;f=1}
     if(it.opt){d=0;if(p.kind!=="ecole"){w=1;f=1}}
     else if(kind==="protocole")d=C.remise.protocole;else if(kind==="decouverte")d=C.remise.decouverte;
-    else if(p.kind==="mvt"){w=C.semaines.protocole;d=C.remise.cycle}else if(p.kind==="consult"||p.kind==="test"||p.kind==="ecole")d=0;else d=w>1?C.remise.cure:0;
-    const n=f*w,v=n*p.prix;return{key:it.key,nom:p.nom,kind:p.kind,freq:f,weeks:w,n,v,opt:!!it.opt,prix:Math.round(v*(1-d))}});
+    else if(p.kind==="mvt"){w=C.semaines.protocole;d=C.remise.cycle}else if(["consult","test","ecole","abo"].includes(p.kind))d=0;else d=w>1?C.remise.cure:0;
+    const n=f*w,v=n*p.prix;return{key:it.key,nom:p.nom,kind:p.kind,freq:f,weeks:w,n,c:p.kind==="abo"?0:n,v,opt:!!it.opt,prix:Math.round(v*(1-d))}});
 }
 const sum=(ls,k)=>ls.reduce((a,l)=>a+l[k],0);
 function itemsFor(kind){
   if(kind==="protocole")return[...B.protocole.map(([k,f,w])=>({key:k,freq:f,weeks:w||C.semaines.protocole})),...[...S.opts].map(k=>({key:k,freq:1,weeks:P[k].seances||1,opt:true}))];
   if(kind==="decouverte")return S.dec.keys.map(k=>S.dec.mode==="seule"?{key:k,freq:1,weeks:1}:{key:k,freq:P[k].freq,weeks:C.semaines.decouverte});
   return Object.entries(S.carte).filter(([,v])=>v&&v.mode!=="none").map(([k,v])=>
-    P[k].kind==="mvt"?{key:k,freq:v.freq,weeks:C.semaines.protocole}:P[k].kind==="ecole"?{key:k,freq:1,weeks:P[k].seances}:(P[k].kind==="consult"||P[k].kind==="test")?{key:k,freq:1,weeks:v.n||1}:v.mode==="seance"?{key:k,freq:1,weeks:1}:{key:k,freq:v.freq,weeks:v.weeks});
+    P[k].kind==="mvt"?{key:k,freq:v.freq,weeks:C.semaines.protocole}:P[k].kind==="ecole"?{key:k,freq:1,weeks:P[k].seances}:["consult","test","abo"].includes(P[k].kind)?{key:k,freq:1,weeks:v.n||1}:v.mode==="seance"?{key:k,freq:1,weeks:1}:{key:k,freq:v.freq,weeks:v.weeks});
 }
 
 /* ---------- options du protocole ---------- */
@@ -181,7 +181,7 @@ function vSolutions(){
     <ul class="rxl">${B.protocole.map(([k,f,w])=>`<li><b>${f}× / sem.</b><span>${esc(P[k].nom)}${w?` <span class="muted">· ${w} premières semaines</span>`:""}</span></li>`).join("")}</ul>
     <p class="muted" style="font-size:14px">${esc(B.note)}</p>
     ${vOptions()}
-    <div class="price"><b>${eur(sum(pl,"prix"))}</b>${sum(pl,"v")>sum(pl,"prix")?`<s>${eur(sum(pl,"v"))}</s>`:""}<span class="muted">${sum(pl,"n")} séances${S.opts.size?` · dont ${S.opts.size} option${S.opts.size>1?"s":""}`:""}</span></div>
+    <div class="price"><b>${eur(sum(pl,"prix"))}</b>${sum(pl,"v")>sum(pl,"prix")?`<s>${eur(sum(pl,"v"))}</s>`:""}<span class="muted">${sum(pl,"c")} séances${S.opts.size?` · dont ${S.opts.size} option${S.opts.size>1?"s":""}`:""}</span></div>
     <button class="btn" data-go="protocole">Choisir mon protocole</button>
    </section>
    <section class="c"><div><h2>La découverte</h2><p class="muted" style="margin-top:6px">Choisissez 1 ou 2 prestations pensées pour votre besoin.</p></div>
@@ -189,7 +189,7 @@ function vSolutions(){
       return `<button class="tile ${p.kind==="mvt"?"mvt":"mac"}" data-dec="${k}" aria-pressed="${on}" ${full?"disabled":""}><span class="k">${p.kind==="mvt"?"Mouvement":"Machine / bain"}</span><br>${esc(p.nom)}<small>${esc(p.freq_txt)}</small></button>`}).join("")}</div>
     <div class="seg" role="group" aria-label="Format"><button data-mode="seule" aria-pressed="${S.dec.mode==="seule"}">Séance seule</button><button data-mode="ideale" aria-pressed="${S.dec.mode==="ideale"}">Fréquence idéale</button></div>
     <p class="hint">${S.dec.mode==="seule"?"Une séance de chaque, pour essayer.":`Chaque prestation à sa fréquence idéale pendant ${C.semaines.decouverte} semaines : assez pour sentir un premier effet.`}</p>
-    <div class="price">${dl.length?`<b>${eur(sum(dl,"prix"))}</b><span class="muted">${sum(dl,"n")} séance${sum(dl,"n")>1?"s":""}</span>`:`<span class="muted">Sélectionnez une prestation</span>`}</div>
+    <div class="price">${dl.length?`<b>${eur(sum(dl,"prix"))}</b><span class="muted">${sum(dl,"c")} séance${sum(dl,"c")>1?"s":""}</span>`:`<span class="muted">Sélectionnez une prestation</span>`}</div>
     <button class="btn ghost" data-go="decouverte" ${dl.length?"":"disabled"}>Choisir la découverte</button>
    </section>
    <section class="c"><div><h2>À la carte</h2><p class="muted" style="margin-top:6px">Tout le catalogue, à la séance ou en cure. Les cours en small group se prennent en cycle de ${C.semaines.protocole} semaines.</p></div>
@@ -206,17 +206,18 @@ function vCarte(){
     let ctr;
     if(p.kind==="mvt")ctr=`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="cycle1" ${v.mode==="cycle"&&v.freq===1?"selected":""}>Cycle ${C.semaines.protocole} sem. · 1×/sem.</option><option value="cycle2" ${v.mode==="cycle"&&v.freq===2?"selected":""}>Cycle ${C.semaines.protocole} sem. · 2×/sem.</option></select>`;
     else if(p.kind==="consult")ctr=`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="n1" ${v.mode==="rdv"&&v.n===1?"selected":""}>1 séance</option><option value="n3" ${v.mode==="rdv"&&v.n===3?"selected":""}>3 séances (1 par semaine)</option></select>`;
+    else if(p.kind==="abo")ctr=`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="n1" ${v.mode==="rdv"&&v.n===1?"selected":""}>1 mois</option><option value="n3" ${v.mode==="rdv"&&v.n===3?"selected":""}>3 mois</option></select>`;
     else if(p.kind==="ecole")ctr=`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="n1" ${v.mode==="rdv"?"selected":""}>Programme complet (${p.seances} séances)</option></select>`;
     else if(p.kind==="test")ctr=`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="n1" ${v.mode==="rdv"?"selected":""}>1 test</option></select>`;
     else ctr=`<select data-c="${k}" data-f="mode" aria-label="${esc(p.nom)}"><option value="none">—</option><option value="seance" ${v.mode==="seance"?"selected":""}>1 séance</option><option value="cure" ${v.mode==="cure"?"selected":""}>Cure</option></select>
         ${v.mode==="cure"?`<select data-c="${k}" data-f="freq" aria-label="Fréquence">${[1,2,3].map(n=>`<option value="${n}" ${v.freq===n?"selected":""}>${n}×/sem.</option>`).join("")}</select>
         <select data-c="${k}" data-f="weeks" aria-label="Durée">${[2,3,4,6,8].map(n=>`<option value="${n}" ${v.weeks===n?"selected":""}>${n} sem.</option>`).join("")}</select>`:""}`;
-    return `<div class="crow${reco.has(k)?" is-reco":""}"><div><b>${esc(p.nom)}</b>${reco.has(k)?`<span class="sticker">Recommandé pour vous</span>`:""}<br><span class="hint">${p.kind==="ecole"?eur(p.prix*p.seances)+" le programme":eur(p.prix)+" "+(p.kind==="test"?"le test":"la séance")} · ${p.kind==="mvt"||p.kind==="machine"?"idéal : ":""}${esc(p.freq_txt)}</span></div><div class="ctr">${ctr}</div><div class="p">${l?eur(l.prix):""}</div></div>`};
+    return `<div class="crow${reco.has(k)?" is-reco":""}"><div><b>${esc(p.nom)}</b>${reco.has(k)?`<span class="sticker">Recommandé pour vous</span>`:""}<br><span class="hint">${p.kind==="ecole"?eur(p.prix*p.seances)+" le programme":p.kind==="abo"?eur(p.prix)+" / mois":eur(p.prix)+" "+(p.kind==="test"?"le test":"la séance")} · ${p.kind==="mvt"||p.kind==="machine"?"idéal : ":""}${esc(p.freq_txt)}</span></div><div class="ctr">${ctr}</div><div class="p">${l?eur(l.prix):""}</div></div>`};
   const keys=Object.keys(P);
   return `<section class="carte view" id="carte"><h2>Composer à la carte</h2>
    <p class="hint" style="margin-top:8px">Les prestations marquées <span class="sticker" style="margin:0 2px">Recommandé pour vous</span> répondent à votre bilan. Les cours collectifs se prennent en cycle de ${C.semaines.protocole} semaines.</p>
    ${C.poles.map(([pk,pn])=>{const ks=keys.filter(k=>P[k].pole===pk).sort((a,b)=>(reco.has(b)?1:0)-(reco.has(a)?1:0));return ks.length?`<p class="grp">${esc(pn)}</p>${ks.map(row).join("")}`:""}).join("")}
-   <div class="bar"><span>${ls.length?`${sum(ls,"n")} séance${sum(ls,"n")>1?"s":""} · <b>${eur(sum(ls,"prix"))}</b>`:"Rien de sélectionné"}</span><button class="btn light" data-go="carte" ${ls.length?"":"disabled"}>Continuer</button></div></section>`;
+   <div class="bar"><span>${ls.length?`${sum(ls,"c")} séance${sum(ls,"c")>1?"s":""} · <b>${eur(sum(ls,"prix"))}</b>`:"Rien de sélectionné"}</span><button class="btn light" data-go="carte" ${ls.length?"":"disabled"}>Continuer</button></div></section>`;
 }
 
 /* ---------- étape 2 : semainier ---------- */
@@ -267,7 +268,7 @@ function plan(items){
   const booked=[],missing=[];
   const free=(d,s,dur)=>!booked.some(b=>b.day===d&&s<b.start+b.dur&&b.start<s+dur);
   const rank=k=>({mvt:0,ecole:1,test:2,consult:3}[P[k].kind]??4);const order=[...items].sort((a,b)=>rank(a.key)-rank(b.key));
-  for(const it of order){const p=P[it.key],dur=p.minutes;
+  for(const it of order){const p=P[it.key],dur=p.minutes;if(p.kind==="abo")continue;
     if(p.kind==="mvt"||p.kind==="test"||p.kind==="ecole"){
       const cand=(C.cours[it.key]||[]).map(([d,h])=>({day:d,start:hm(h)})).filter(c=>fitsAv(c.day,c.start,dur)&&free(c.day,c.start,dur));
       const byDay={};cand.forEach(c=>{if(!byDay[c.day])byDay[c.day]=c});const uniq=Object.values(byDay);
@@ -306,8 +307,8 @@ function vRecap(){
      ${missing.length?`<div class="warn"><b>Il manque ${sum(missing,"n")} créneau${sum(missing,"n")>1?"x":""}</b> : ${missing.map(m=>`${esc(P[m.key].nom)} (${m.n})`).join(", ")}. Ajoutez des plages, par exemple un midi ou un soir de plus.</div>`:""}
      <div class="legend"><span><i style="background:var(--mvt)"></i>Mouvement</span><span><i style="background:var(--acc)"></i>Machine / bain</span><span><i style="background:#B9A68F"></i>Séance individuelle</span></div></section>
     <section class="c"><h3>Devis</h3><table><thead><tr><th>Prestation</th><th>Rythme</th><th class="n">Séances</th><th class="n">Prix</th></tr></thead><tbody>
-     ${ls.map(l=>`<tr><td>${esc(l.nom)}${l.opt?` <span class="hint">· option</span>`:""}</td><td>${l.weeks===1?(P[l.key].kind==="test"?"test":"séance"):(P[l.key].kind==="consult"?`${l.weeks} séances`:P[l.key].kind==="ecole"?`${l.weeks} séances, 1/sem.`:`${l.freq}×/sem. · ${l.weeks} sem.`)}</td><td class="n">${l.n}</td><td class="n">${eur(l.prix)}</td></tr>`).join("")}
-     <tr class="tot"><td colspan="2">Total</td><td class="n">${sum(ls,"n")}</td><td class="n">${eur(sum(ls,"prix"))}</td></tr></tbody></table>
+     ${ls.map(l=>`<tr><td>${esc(l.nom)}${l.opt?` <span class="hint">· option</span>`:""}</td><td>${P[l.key].kind==="abo"?`${l.weeks} mois`:l.weeks===1?(P[l.key].kind==="test"?"test":"séance"):(P[l.key].kind==="consult"?`${l.weeks} séances`:P[l.key].kind==="abo"?`${l.weeks} mois`:P[l.key].kind==="ecole"?`${l.weeks} séances, 1/sem.`:`${l.freq}×/sem. · ${l.weeks} sem.`)}</td><td class="n">${l.kind==="abo"?"—":l.n}</td><td class="n">${eur(l.prix)}</td></tr>`).join("")}
+     <tr class="tot"><td colspan="2">Total</td><td class="n">${sum(ls,"c")}</td><td class="n">${eur(sum(ls,"prix"))}</td></tr></tbody></table>
      ${sum(ls,"v")>sum(ls,"prix")?`<p class="hint">Au lieu de ${eur(sum(ls,"v"))} à l'unité.</p>`:""}
      <div id="buyBox"><button class="btn buy" id="buy" style="width:100%;margin-top:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 7H6"/></svg>Acheter · ${eur(sum(ls,"prix"))}</button>
      <p class="hint" style="margin-top:8px">Version de test : votre demande est enregistrée, sans paiement. L'équipe Forge vous recontacte pour confirmer les créneaux.</p></div></section></div>
