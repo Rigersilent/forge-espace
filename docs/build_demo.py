@@ -28,8 +28,8 @@ html = html.replace("""  try{const r=await fetch("/api/order",""", """  if(D.dem
     $("buyBox").innerHTML=`<div class="ok"><b>Simulation : c'est noté !</b><p style="margin-top:6px">Dans la vraie version, la demande arrive dans l'admin FORGE (Demandes) et la personne retrouve son agenda dans son espace personnel.</p></div>`;return}
   try{const r=await fetch("/api/order",""")
 # barre de simulation
-bar = """<div style="background:#1C1A17;color:#F4ECE0;font-size:14px;padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-<b style="font-family:Archivo,sans-serif">Simulation</b><span style="opacity:.8">Bilan fictif déjà rempli. Changer de profil :</span>
+bar = """<div style="background:#21241B;color:#EAEBD9;font-size:14px;padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<b style="font:500 12px Ranade,'Hanken Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#FF8653">Simulation</b><span style="opacity:.8">Bilan fictif déjà rempli. Changer de profil :</span>
 <select id="demoP" aria-label="Profil" style="min-height:38px">__OPTS__</select></div>"""
 opts = "".join(f'<option value="{k}">{v["prenom"]} · {FD.BESOINS[k]["nom"]}</option>' for k, v in PROFILS.items())
 html = html.replace('<body>\n<div class="wrap">', "<body>\n" + bar.replace("__OPTS__", opts) + '\n<div class="wrap">', 1)

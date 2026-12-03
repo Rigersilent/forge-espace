@@ -1,0 +1,2 @@
+Déposez ici ranade-regular.woff et ranade-medium.woff (polices du site forge-saint-malo.fr).
+Sans elles, la police de secours Hanken Grotesk s'affiche.

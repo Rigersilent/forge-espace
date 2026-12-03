@@ -333,30 +333,33 @@ def fmt(m):
 
 
 CSS = """
-:root{--bg:#F4ECE0;--bg2:#FBF6EE;--bg3:#E7DBCB;--ink:#1C1A17;--muted:#6F6456;--line:rgba(28,26,23,.14);--acc:#C85A1A;--acc2:#E8743B;--soft:#F6DCC9}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,Arial,sans-serif}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.1}h1{font-size:clamp(28px,4vw,40px);font-weight:900}h2{font-size:22px;font-weight:800;margin-bottom:12px}
+@font-face{font-family:Ranade;src:url("/static/fonts/ranade-regular.woff") format("woff");font-weight:400;font-display:swap}
+:root{--bg:#EAEBD9;--paper:#F5F5EC;--ink:#191C15;--forest:#21241B;--subtle:#3D483A;--muted:#5F6358;--line:color-mix(in srgb,#191C15 18%,transparent);--acc:#FF8653;--acc-strong:#9C4418;--soft:#F7D9C8;--fh:Ranade,"Hanken Grotesk",sans-serif;--fl:Montserrat,sans-serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,sans-serif}
+h1,h2,h3{font-family:var(--fh);font-weight:400;margin:0;line-height:1.05;letter-spacing:-.01em}h1{font-size:clamp(30px,3.6vw,48px)}h2{font-size:24px;margin-bottom:14px}
+.eyebrow{font:500 13px var(--fh);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
 .wrap{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px;flex-wrap:wrap}
-.logo{font:900 22px Archivo,sans-serif;letter-spacing:.06em;text-decoration:none;color:var(--ink)}.logo span{color:var(--acc)}
-.muted{color:var(--muted)}.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px;flex-wrap:wrap}
+.logo{font:400 22px var(--fh);letter-spacing:.32em;text-decoration:none;color:var(--ink)}.logo span{display:none}
+.muted{color:var(--muted)}.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:24px;margin-bottom:18px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--acc);color:#fff;border:0;font:600 15px Poppins,sans-serif;text-decoration:none;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-input,textarea,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:16px Poppins,sans-serif;padding:10px 12px;color:var(--ink)}
-.msg{background:var(--ink);color:var(--bg);border-radius:18px;padding:22px}.msg .muted{color:#CBBFAE}
-.ag{list-style:none;margin:0;padding:0}.ag li{display:grid;grid-template-columns:7.5em 4em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.ag b{white-space:nowrap}.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
-.track{height:9px;background:var(--bg3);border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--acc2)}
-.stars{display:flex;gap:8px;flex-wrap:wrap}.stars label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
-.stars input{width:auto;min-height:0}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px;overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:4px;background:var(--acc);color:var(--ink);border:1px solid transparent;font:400 15px var(--fl);letter-spacing:.04em;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;border-color:var(--ink)}
+input,textarea,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:4px;background:#fff;font:16px Inter,sans-serif;padding:10px 12px;color:var(--ink)}
+.msg{background:var(--forest);color:#EAEBD9;border-radius:6px;padding:24px}.msg .muted{color:#B9BCA6}
+.ag{list-style:none;margin:0;padding:0}.ag li{display:grid;grid-template-columns:7.5em 4em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ag b{white-space:nowrap;font-weight:600}.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.track{height:8px;background:#DCDDC9;border-radius:2px;overflow:hidden}.fill{height:100%;background:var(--acc)}
+.stars{display:flex;gap:8px;flex-wrap:wrap}.stars label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer;background:#fff}
+.stars input{width:auto;min-height:0}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--fh);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note{background:var(--soft);border-radius:4px;padding:12px 14px;font-size:14px;margin-top:14px;overflow-wrap:anywhere}
 """
 
 HEAD = """<!doctype html><html lang=fr><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Poppins:wght@400;500;600&display=swap" rel=stylesheet>
-<title>FORGE · Mon espace</title><style>{{css|safe}}</style></head><body><div class=wrap>
-<div class=top><a class=logo href="/">FORGE<span>.</span></a>{% block nav %}{% endblock %}</div>"""
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Inter:wght@400;500;600&family=Montserrat:wght@400;600&display=swap" rel=stylesheet>
+<title>Forge · Mon espace</title><style>{{css|safe}}</style></head><body><div class=wrap>
+<div class=top><a class=logo href="/">FORGE</a>{% block nav %}{% endblock %}</div>"""
 
 LOGIN_HTML = HEAD.replace("{% block nav %}{% endblock %}", "") + """
 <div class=card style="max-width:480px;margin:6vh auto">
@@ -368,7 +371,7 @@ LOGIN_HTML = HEAD.replace("{% block nav %}{% endblock %}", "") + """
 </div></div></body></html>"""
 
 ESPACE_HTML = HEAD.replace("{% block nav %}{% endblock %}", '<a class="btn ghost" href="/espace/deconnexion">Se déconnecter</a>') + """
-<h1>Bonjour {{u.prenom or ''}}</h1><p class=muted style="margin:6px 0 22px">{{besoin}}{% if order %} · {{KIND[order.kind]}} · semaine {{week_no}}{% endif %}</p>
+<p class=eyebrow>Mon espace Forge</p><h1 style="margin-top:10px">Bonjour {{u.prenom or ''}}</h1><p class=muted style="margin:6px 0 22px">{{besoin}}{% if order %} · {{KIND[order.kind]}} · semaine {{week_no}}{% endif %}</p>
 <div class=msg style="margin-bottom:18px"><p class=muted style="font-size:14px;margin:0 0 6px">Le message de la semaine</p><p style="margin:0;font-size:17px">{{message}}</p></div>
 <div class=grid>
  <div class=card><h2>Mon agenda</h2>
